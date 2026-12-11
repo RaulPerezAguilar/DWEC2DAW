@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head title="Cesta de la compra con clases">
+    <meta charset="UTF-8" >
+
+    <script>
+        //Retorna las instancias de los nuevos artículos.
+        class Articulo {
+            constructor(cod,nombre,cantidad,precio){
+                this.cod = cod;
+                this.nombre = nombre;
+                this.cantidad = cantidad;
+                this.precio = precio;
+            }
+        }
+
+        class Cesta {
+            #cod = 0;
+            #articulos=[];
+
+            #verCesta() { // Privado ...
+                let cad = "Cod  Nombre  Cantidad  Precio  Subtotal\n";
+                let total = 0;
+                for(let i of this.#articulos) {
+                    for (let prop in i) {
+                        cad += i[prop] + "          ";
+                    }
+                    cad += i.precio * i.cantidad +"\n";
+                    total += i.precio * i.cantidad;
+                }
+                cad += "                                           Total = " + total + " €";
+                alert (cad);
+            }
+
+            #inserta(){
+                this.#cod++;   // Antes incrementa ..
+                let cod = this.#cod;
+                let nombre = prompt("Nombre del artículo");
+                let cantidad = Number(prompt("Cantidad"));
+                let precio = Number(prompt("Precio"));
+                let art = new Articulo (cod,nombre,cantidad,precio);
+
+                this.#articulos.push(art);
+            }
+
+            #borraArti() {
+                let codArti = Number(prompt("Código del artículo ? "));
+                //Devuelve el índice del código indicado.
+                let index = this.#articulos.findIndex (art=> art.cod === codArti);
+                if (index >= 0) {
+                    this.#articulos.splice(index,1);
+                }else{
+                    alert("No existe el código indicado ...")
+                }
+            }
+
+            #vaciarCesta ( ) {
+                this.#articulos.length = 0;
+            }
+
+            menuCesta () {
+                let op1 = `
+                    1. Ver cesta
+                    2. Insertar artículo.
+                    3. Borrar artículo.
+                    4. Vaciar cesta.
+                    5. Salir`
+
+                while(true) {
+                    let opc=Number(prompt(op1));
+                    switch(opc) {
+                        case 1:
+                            this.#verCesta();
+                            break;
+                        case 2:
+                            this.#inserta ();
+                            break;
+                        case 3:
+                            this.#borraArti ();
+                            break;
+                        case 4:
+                            this.#vaciarCesta ();
+                            break;
+                        case 5:
+                            return; // Sale de función menú.
+                        default:
+                            return; // Sale de función menú.
+                    }
+                }
+            }
+        }
+
+        let cesta1 = new Cesta ();
+        cesta1.menuCesta();
+
+    </script>
+
+</head>
+<body>
+
+</body>
+</html>

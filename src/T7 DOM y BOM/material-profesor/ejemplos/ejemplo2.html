@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" >
+<script>
+    function f1() {
+    let x = document.activeElement.tagName; // Obtiene nombre de etiqueta HTML del elemento que tiene el foco.
+    document.getElementById("p1").innerHTML = x; // Muestra el nombre de etiqueta HTML.
+    }
+    window.onscroll = function() {}
+</script>
+ 
+</head>
+<body onclick="f1()">   
+<input type="text" value="....">
+<button>Botón</button>
+<p id="p1"></p>
+</body>
+</html>

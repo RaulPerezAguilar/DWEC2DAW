@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" >
+    <script>  
+        class Empleado {
+            #edad; // Variable privada ...
+            constructor (nombre, apellido, edad){
+                this.nombre = nombre;
+                this.apellido = apellido;
+                this.#edad = edad;
+                
+            }    
+            muestra() {return this.nombre + " " + this.apellido + " " + this.#edad + " años"}
+        }
+
+        class Profesor extends Empleado {
+            cargo;
+            constructor (nombre, apellido, edad, cargo){
+                super(nombre, apellido, edad)
+                this.cargo = cargo;
+            }
+            get muestraCargo() {return this.cargo}
+        }
+
+        var profe1= new Profesor ("Jonh", "Doe", 39, "Coordinador");
+
+        alert(profe1.muestra() + " " + profe1.muestraCargo);
+    </script>
+</head>
+<body>
+</body>
+</html>

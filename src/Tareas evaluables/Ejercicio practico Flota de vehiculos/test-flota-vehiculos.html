@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba - Ejercicio 1: Flota de Vehículos</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f9; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .panel { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 5px; background-color: #fafafa; }
+        h1, h2 { color: #333; }
+        input, select, button { padding: 8px; margin: 5px 0; border: 1px solid #ccc; border-radius: 4px; }
+        button { background-color: #0056b3; color: white; cursor: pointer; border: none; }
+        button:hover { background-color: #004494; }
+        #consola { background: #222; color: #0f0; padding: 15px; border-radius: 5px; font-family: monospace; min-height: 100px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Gestión de Flota (Prueba)</h1>
+
+    <div class="panel">
+        <h2>1. Agregar Vehículo</h2>
+        <input type="text" id="inMatricula" placeholder="Matrícula (ej. 1234ABC)" />
+        <select id="inTipo">
+            <option value="turismo">Turismo</option>
+            <option value="furgoneta">Furgoneta</option>
+            <option value="camion">Camión</option>
+            <option value="invalido">Tipo Inválido (Prueba)</option>
+        </select>
+        <button onclick="uiAgregarVehiculo()">Añadir a la Flota</button>
+    </div>
+
+    <div class="panel">
+        <h2>2. Realizar Viaje</h2>
+        <select id="selVehiculos">
+            <option value="">-- Selecciona vehículo --</option>
+        </select>
+        <input type="number" id="inKms" placeholder="Kilómetros" />
+        <button onclick="uiRealizarViaje()">Sumar Kms</button>
+    </div>
+
+    <div class="panel">
+        <h2>3. Consultas de Flota</h2>
+        <button onclick="uiVerResumen()">Ver Resumen por Tipo</button>
+        <br><br>
+        <input type="number" id="inFiltroKms" placeholder="Límite Kms" value="100"/>
+        <button onclick="uiVerMasUsados()">Ver Vehículos Más Usados</button>
+    </div>
+
+    <h2>Resultados</h2>
+    <div id="consola">Esperando acciones...</div>
+</div>
+
+<script>
+    // =============================================
+    // INICIO DEL CÓDIGO DE LAS CLASES DEL EJERCICIO
+    // =============================================
+
+    class Vehiculo {
+        // TODO: Escribe aquí el código de la clase Vehiculo
+    }
+
+    class Flota {
+        // TODO: Escribe aquí el código de la clase Flota
+
+        obtenerResumenPorTipo() {
+            let resumen = {[COMPLETAR]};
+            for (const v of this.[COMPLETAR]) {
+                [COMPLETAR] (v.[COMPLETAR]) {
+                    case [COMPLETAR]:
+                        resumen.turismo++;
+                        [COMPLETAR];
+                    case [COMPLETAR]:
+                        resumen.[COMPLETAR];
+                        [COMPLETAR];
+                    case [COMPLETAR]:
+                        resumen.[COMPLETAR];
+                    [COMPLETAR];
+                }
+            }
+            return resumen;
+        }
+    }
+
+    // =============================================
+    // INICIO DEL CÓDIGO DE LAS CLASES DEL EJERCICIO
+    // =============================================
+
+
+    // ==========================================
+    // LÓGICA DE LA INTERFAZ (UI) => NO MODIFICAR
+    // ==========================================
+    const miFlota = new Flota();
+    const vehiculosRegistrados = {}; // Para guardar las referencias de los objetos
+
+    function log(mensaje) {
+        document.getElementById('consola').innerText = mensaje + "\n\n" + document.getElementById('consola').innerText;
+    }
+
+    function uiAgregarVehiculo() {
+        const matricula = document.getElementById('inMatricula').value.trim();
+        const tipo = document.getElementById('inTipo').value;
+
+        if (!matricula) return alert("Introduce una matrícula");
+
+        const nuevoVehiculo = new Vehiculo(matricula, tipo);
+        const exito = miFlota.agregarVehiculo(nuevoVehiculo);
+
+        if (exito) {
+            vehiculosRegistrados[matricula] = nuevoVehiculo;
+            actualizarSelectVehiculos();
+            log(`[Éxito] Vehículo [${matricula}] tipo '${nuevoVehiculo.tipo}' añadido a la flota.`);
+        } else {
+            log(`[Error] Ya existe un vehículo con la matrícula [${matricula}].`);
+        }
+    }
+
+    function actualizarSelectVehiculos() {
+        const select = document.getElementById('selVehiculos');
+        select.innerHTML = '<option value="">-- Selecciona vehículo --</option>';
+        for (const mat in vehiculosRegistrados) {
+            select.innerHTML += `<option value="${mat}">${mat} (${vehiculosRegistrados[mat].tipo})</option>`;
+        }
+    }
+
+    function uiRealizarViaje() {
+        const matricula = document.getElementById('selVehiculos').value;
+        const kms = parseFloat(document.getElementById('inKms').value);
+
+        if (!matricula) return alert("Selecciona un vehículo");
+        if (isNaN(kms) || kms <= 0) return alert("Introduce un número de Kms válido (mayor a 0)");
+
+        const vehiculo = vehiculosRegistrados[matricula];
+        vehiculo.realizarViaje(kms);
+        log(`[Viaje] El vehículo [${matricula}] ha recorrido ${kms} kms. Total actual: ${vehiculo.kilometraje} kms.`);
+    }
+
+    function uiVerResumen() {
+        const resumen = miFlota.obtenerResumenPorTipo();
+        log(`[Resumen por Tipo]\nTurismos: ${resumen.turismo}\nFurgonetas: ${resumen.furgoneta}\nCamiones: ${resumen.camion}`);
+    }
+
+    function uiVerMasUsados() {
+        const limite = parseFloat(document.getElementById('inFiltroKms').value) || 0;
+        const lista = miFlota.obtenerVehiculosMasUsados(limite);
+
+        if (lista.length === 0) {
+            log(`[Filtro] Ningún vehículo supera los ${limite} kms.`);
+        } else {
+            let mensaje = `[Filtro] Vehículos con más de ${limite} kms:\n`;
+            lista.filter(value => value.kilometraje >= limite).forEach(v => {
+                mensaje += ` - [${v.matricula}] (${v.tipo}): ${v.kilometraje} kms\n`;
+            });
+            log(mensaje);
+        }
+    }
+</script>
+
+</body>
+</html>

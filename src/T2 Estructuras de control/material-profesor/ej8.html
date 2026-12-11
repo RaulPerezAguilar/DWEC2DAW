@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <script>
+
+        var primoInicial = 2; // Comienza con el número primo 2
+        var res = ""; // Guarda la expresión de factores.
+        var a = Number(prompt("Introducir número ?"));
+        var aInicial = a; // Almacena el valor inicial para su recuperación.
+        while (a != 1) {
+            if ( (a % primoInicial) == 0 ) { // Comprueba si es divisible
+                if ((a/primoInicial) !=1 ) { // Descarta que sea divisible entre sí mismo.
+                    res += primoInicial + " * "; // Añade asterisco cuando sea necesario.
+                } else {
+                    res += primoInicial; // No añade aasterisco ya que es el final.
+                }
+                a = a / primoInicial;
+            } else {
+                primoInicial++;
+            }
+        }  
+        alert("Factores primos de " + aInicial + " : " + res)
+
+    </script>
+</head>
+
+<body>
+</body>
+</html>

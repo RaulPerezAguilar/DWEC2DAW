@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Listar reparto</title>
+</head>
+<body>
+<script>
+    // FALLO 1: al final de "Inside Out" había DOS </película> seguidos.
+    // Cada <película> se cierra una sola vez; con el cierre duplicado el XML
+    // queda mal formado y parseFromString devuelve un documento de error.
+    // Solución: se ha borrado el </película> sobrante.
+    let cadena = `<?xml version="1.0" encoding="UTF-8"?>
+<cine>
+    <película categoría="acción">
+        <título idioma="inglés">Mad Max</título>
+        <director>George Miller</director>
+        <estreno>15 mayo 2015</estreno>
+        <reparto>Charlize Theron</reparto>
+    </película>
+    <película categoría="animación">
+        <título idioma="inglés">Inside Out</título>
+        <reparto>Amy Poehler</reparto>
+        <reparto>Phyllis Smith</reparto>
+    </película>
+</cine>`;
+    let parser = new DOMParser();
+    let xmlDoc = parser.parseFromString(cadena, "text/xml");
+
+    // FALLO 2: no se comprobaba si el XML se había leído bien.
+    // Si el XML está mal formado, DOMParser no lanza ningún error: mete una
+    // etiqueta <parsererror> en el documento. Hay que mirarlo antes de usarlo.
+    if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
+        alert("El XML no es correcto");
+    } else {
+        // FALLO 3: el código terminaba en el parseo y no mostraba nada.
+        // Faltaba recorrer las películas, sacar el título, la categoría y el reparto
+        // y mostrarlo todo en un alert.
+        let peliculas = xmlDoc.getElementsByTagName("película");
+        let texto = "";
+        for (let i = 0; i < peliculas.length; i++) {
+            // El título es una etiqueta hija: getElementsByTagName(...)[0].textContent
+            let titulo = peliculas[i].getElementsByTagName("título")[0].textContent;
+            // La categoría es un atributo de <película>: getAttribute
+            let categoria = peliculas[i].getAttribute("categoría");
+            // Una película puede tener varios <reparto>, por eso se recorren todos
+            let repartos = peliculas[i].getElementsByTagName("reparto");
+
+            texto += titulo + " (" + categoria + ")\n";
+            for (let j = 0; j < repartos.length; j++) {
+                texto += "  - " + repartos[j].textContent + "\n";
+            }
+            texto += "\n";
+        }
+        alert(texto);
+    }
+</script>
+</body>
+</html>

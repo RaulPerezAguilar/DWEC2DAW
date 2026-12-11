@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pares e impares en una matriz</title>
+    <script>
+        function pedirEntero(mensaje) {
+            let n = Number(prompt(mensaje));
+            while (!Number.isInteger(n)) {
+                alert("Error: introduce un número entero");
+                n = Number(prompt(mensaje));
+            }
+            return n;
+        }
+
+        function pedirMatriz(filas, columnas) {
+            const matriz = [];
+            for (let i = 0; i < filas; i++) {
+                matriz.push([]);
+                for (let j = 0; j < columnas; j++) {
+                    matriz[i].push(pedirEntero(`Introduce el elemento [${i}][${j}]:`));
+                }
+            }
+            return matriz;
+        }
+
+        function separarParesImpares(matriz) {
+            const pares = [];
+            const impares = [];
+            for (const fila of matriz) {
+                for (const valor of fila) {
+                    if (valor % 2 === 0) {
+                        pares.push(valor);
+                    } else {
+                        impares.push(valor);
+                    }
+                }
+            }
+            return {pares, impares};
+        }
+
+        function main() {
+            const matriz = pedirMatriz(3, 2);
+            const resultado = separarParesImpares(matriz);
+            alert(`Pares: [${resultado.pares.join(", ")}]\nImpares: [${resultado.impares.join(", ")}]`);
+        }
+
+        main();
+    </script>
+</head>
+<body>
+</body>
+</html>

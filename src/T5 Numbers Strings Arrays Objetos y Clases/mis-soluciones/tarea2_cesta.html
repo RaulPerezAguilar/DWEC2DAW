@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cesta de la compra</title>
+    <script>
+        function verCesta(articulos) {
+            if (articulos.length === 0) {
+                alert("La cesta está vacía");
+                return;
+            }
+            let texto = "Cod.\tNombre\tPrecio\tCantidad\tSubtotal\n";
+            let total = 0;
+            for (const art of articulos) {
+                const subtotal = art.precio * art.cantidad;
+                total += subtotal;
+                texto += `${art.cod}\t${art.nombre}\t${art.precio.toFixed(2)} €\t${art.cantidad}\t${subtotal.toFixed(2)} €\n`;
+            }
+            texto += `\n\t\t\t\tTotal\t${total.toFixed(2)} €`;
+            alert(texto);
+        }
+
+        function insertarArticulo(articulos) {
+            const cod = Number(prompt("Código del artículo:"));
+            if (!Number.isInteger(cod) || cod <= 0) {
+                alert("Error: el código debe ser un entero positivo");
+                return;
+            }
+            const existente = articulos.find(a => a.cod === cod);
+            const cantidad = Number(prompt("Cantidad:"));
+            if (!Number.isInteger(cantidad) || cantidad <= 0) {
+                alert("Error: la cantidad debe ser un entero positivo");
+                return;
+            }
+            if (existente) {
+                existente.cantidad += cantidad;
+                alert(`${existente.nombre}: cantidad actualizada a ${existente.cantidad} unidades`);
+                return;
+            }
+            const nombre = prompt("Nombre del artículo:");
+            if (nombre === null || nombre.trim() === "") {
+                alert("Error: el nombre no puede estar vacío");
+                return;
+            }
+            const precio = Number(prompt("Precio:"));
+            if (isNaN(precio) || precio <= 0) {
+                alert("Error: el precio debe ser un número positivo");
+                return;
+            }
+            articulos.push({cod, nombre: nombre.trim(), precio, cantidad});
+            alert(`Artículo ${nombre.trim()} añadido a la cesta`);
+        }
+
+        function borrarArticulo(articulos) {
+            const cod = Number(prompt("Código del artículo a borrar:"));
+            const indice = articulos.findIndex(a => a.cod === cod);
+            if (indice === -1) {
+                alert("No existe ningún artículo con ese código");
+                return;
+            }
+            const borrado = articulos.splice(indice, 1)[0];
+            alert(`Artículo ${borrado.nombre} borrado`);
+        }
+
+        function vaciarCesta(articulos) {
+            articulos.length = 0;
+            alert("Cesta vaciada");
+        }
+
+        function main() {
+            const articulos = [];
+            const menu = "1. Ver cesta.\n2. Insertar un artículo.\n3. Borrar un artículo.\n4. Vaciar cesta.\n5. Salir";
+            let opcion;
+            do {
+                opcion = prompt(menu);
+                switch (opcion) {
+                    case "1":
+                        verCesta(articulos);
+                        break;
+                    case "2":
+                        insertarArticulo(articulos);
+                        break;
+                    case "3":
+                        borrarArticulo(articulos);
+                        break;
+                    case "4":
+                        vaciarCesta(articulos);
+                        break;
+                    case "5":
+                    case null:
+                        opcion = "5";
+                        alert("Hasta pronto");
+                        break;
+                    default:
+                        alert("Opción no válida");
+                }
+            } while (opcion !== "5");
+        }
+
+        main();
+    </script>
+</head>
+<body>
+</body>
+</html>

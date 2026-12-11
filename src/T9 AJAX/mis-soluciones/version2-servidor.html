@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Álbumes de fotos - Versión 2 (una llamada por cada dato)</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <style>
+        .foto-card img { height: 180px; object-fit: cover; }
+        .foto-card .card-text { font-size: .85rem; color: #555; }
+    </style>
+</head>
+<body class="bg-light p-4">
+
+<div class="container">
+    <h1 class="h4 mb-1">Álbumes de fotos</h1>
+    <p class="text-muted small">Versión 2: una llamada al servidor por cada información necesaria</p>
+
+    <!-- Selector de álbum -->
+    <div class="d-flex align-items-center gap-2 mb-4">
+        <label for="select-album" class="fw-bold">Selecciona un Álbum:</label>
+        <select id="select-album" class="form-select w-auto" disabled>
+            <option>Cargando...</option>
+        </select>
+    </div>
+
+    <!-- Mensajes (cargando / error) -->
+    <div id="mensaje" class="text-muted mb-3"></div>
+
+    <!-- Fotos -->
+    <div id="fotos" class="row g-3 mb-3"></div>
+
+    <!-- Paginación -->
+    <div id="paginacion" class="d-flex justify-content-center align-items-center gap-3 d-none">
+        <button id="btn-anterior" class="btn btn-secondary btn-sm">Anterior</button>
+        <span id="texto-pagina"></span>
+        <button id="btn-siguiente" class="btn btn-primary btn-sm">Siguiente</button>
+    </div>
+</div>
+
+<script>
+    // =============================================================
+    // CONSTANTES Y ESTADO
+    // =============================================================
+    const URL_BASE = "https://jsonplaceholder.typicode.com";
+    const FOTOS_POR_PAGINA = 3;
+
+    let albumActual = null;
+    let paginaActual = 1;
+    let totalPaginas = 0;
+    let peticionEnCurso = 0;   // para descartar respuestas viejas si se pulsa rápido
+
+    // Referencias al DOM
+    const selectAlbum = document.getElementById("select-album");
+    const divFotos = document.getElementById("fotos");
+    const divMensaje = document.getElementById("mensaje");
+    const divPaginacion = document.getElementById("paginacion");
+    const btnAnterior = document.getElementById("btn-anterior");
+    const btnSiguiente = document.getElementById("btn-siguiente");
+    const textoPagina = document.getElementById("texto-pagina");
+
+    // =============================================================
+    // CARGA INICIAL: SOLO LA LISTA DE ÁLBUMES (100 registros pequeños)
+    // =============================================================
+    async function iniciar() {
+        divMensaje.textContent = "Cargando álbumes...";
+        try {
+            const respuesta = await fetch(`${URL_BASE}/albums`);
+            if (!respuesta.ok) {
+                throw new Error("Error HTTP " + respuesta.status);
+            }
+            const albumes = await respuesta.json();
+            divMensaje.textContent = "";
+
+            selectAlbum.innerHTML = "";
+            for (const album of albumes) {
+                const opcion = document.createElement("option");
+                opcion.value = album.id;
+                opcion.textContent = "Álbum " + album.id;
+                selectAlbum.appendChild(opcion);
+            }
+            selectAlbum.disabled = false;
+
+            elegirAlbum(Number(selectAlbum.value));
+        } catch (error) {
+            mostrarError("No se han podido cargar los álbumes: " + error.message);
+        }
+    }
+
+    // =============================================================
+    // ELEGIR ÁLBUM Y PEDIR CADA PÁGINA AL SERVIDOR
+    // =============================================================
+    function elegirAlbum(albumId) {
+        albumActual = albumId;
+        paginaActual = 1;
+        cargarPagina();
+    }
+
+    // Pide al servidor SOLO las 3 fotos de la página actual.
+    // JSONPlaceholder permite paginar con _page y _limit, y devuelve el total
+    // de fotos del álbum en la cabecera "X-Total-Count".
+    async function cargarPagina() {
+        const idPeticion = ++peticionEnCurso;
+        divMensaje.textContent = "Cargando fotos...";
+        divMensaje.className = "text-muted mb-3";
+        btnAnterior.disabled = true;
+        btnSiguiente.disabled = true;
+
+        try {
+            const url = `${URL_BASE}/photos?albumId=${albumActual}` +
+                        `&_page=${paginaActual}&_limit=${FOTOS_POR_PAGINA}`;
+            const respuesta = await fetch(url);
+            if (!respuesta.ok) {
+                throw new Error("Error HTTP " + respuesta.status);
+            }
+            const fotos = await respuesta.json();
+
+            // Si mientras tanto se ha pedido otra página, ignoramos esta respuesta
+            if (idPeticion !== peticionEnCurso) return;
+
+            const total = Number(respuesta.headers.get("X-Total-Count"));
+            if (total > 0) {
+                totalPaginas = Math.ceil(total / FOTOS_POR_PAGINA);
+            } else {
+                // Si no llegara la cabecera: si vienen menos de 3 es la última página
+                totalPaginas = fotos.length < FOTOS_POR_PAGINA ? paginaActual : paginaActual + 1;
+            }
+
+            divMensaje.textContent = "";
+            pintarFotos(fotos);
+            actualizarPaginacion();
+        } catch (error) {
+            if (idPeticion !== peticionEnCurso) return;
+            mostrarError("No se han podido cargar las fotos: " + error.message);
+            actualizarPaginacion();
+        }
+    }
+
+    // =============================================================
+    // PINTAR
+    // =============================================================
+    function pintarFotos(fotos) {
+        divFotos.innerHTML = "";
+        for (const foto of fotos) {
+            const col = document.createElement("div");
+            col.className = "col-md-4";
+
+            const card = document.createElement("div");
+            card.className = "card foto-card h-100 shadow-sm";
+
+            const img = document.createElement("img");
+            img.className = "card-img-top";
+            img.src = foto.url;
+            img.alt = foto.title;
+
+            const cuerpo = document.createElement("div");
+            cuerpo.className = "card-body text-center";
+
+            const texto = document.createElement("p");
+            texto.className = "card-text";
+            texto.textContent = foto.title;   // textContent: evita inyectar HTML
+
+            cuerpo.appendChild(texto);
+            card.append(img, cuerpo);
+            col.appendChild(card);
+            divFotos.appendChild(col);
+        }
+    }
+
+    // Navegación NO circular: se desactivan los botones en los extremos
+    function actualizarPaginacion() {
+        divPaginacion.classList.remove("d-none");
+        textoPagina.textContent = `Página ${paginaActual} de ${totalPaginas}`;
+        btnAnterior.disabled = paginaActual <= 1;
+        btnSiguiente.disabled = paginaActual >= totalPaginas;
+    }
+
+    function mostrarError(texto) {
+        divMensaje.textContent = texto;
+        divMensaje.className = "text-danger mb-3";
+    }
+
+    // =============================================================
+    // EVENTOS
+    // =============================================================
+    selectAlbum.addEventListener("change", () => elegirAlbum(Number(selectAlbum.value)));
+
+    btnAnterior.addEventListener("click", () => {
+        if (paginaActual > 1) {
+            paginaActual--;
+            cargarPagina();
+        }
+    });
+
+    btnSiguiente.addEventListener("click", () => {
+        if (paginaActual < totalPaginas) {
+            paginaActual++;
+            cargarPagina();
+        }
+    });
+
+    iniciar();
+</script>
+</body>
+</html>

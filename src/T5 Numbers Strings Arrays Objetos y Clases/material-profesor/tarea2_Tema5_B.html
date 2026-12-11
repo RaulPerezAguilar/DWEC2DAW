@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cesta de la compra</title>
+  <script>
+    (function() {
+      // --- Función principal ---
+      function iniciarCesta() {
+        let cesta = [];
+        let siguienteCodigo = 1; // contador interno local
+        let opcion;
+
+        do {
+          opcion = prompt(
+            "MENÚ PRINCIPAL\n" +
+            "1. Ver cesta\n" +
+            "2. Insertar un artículo\n" +
+            "3. Borrar un artículo\n" +
+            "4. Vaciar cesta\n" +
+            "5. Salir\n\n" +
+            "Elige una opción (1-5):"
+          );
+
+          switch (opcion) {
+            case "1":
+              verCesta(cesta);
+              break;
+            case "2":
+              // Pasamos también el contador y recibimos el nuevo valor actualizado
+              siguienteCodigo = insertarArticulo(cesta, siguienteCodigo);
+              break;
+            case "3":
+              borrarArticulo(cesta);
+              break;
+            case "4":
+              vaciarCesta(cesta);
+              break;
+            case "5":
+              alert("Saliendo del programa...");
+              break;
+            default:
+              alert("Opción no válida. Intenta de nuevo.");
+          }
+        } while (opcion !== "5");
+      }
+
+      // --- Ver cesta ---
+      function verCesta(cesta) {
+        if (cesta.length === 0) {
+          alert("La cesta está vacía.");
+          return;
+        }
+
+        let mensaje = "Código | Nombre | Precio | Cantidad |Subtotal\n";
+        let total = 0;
+
+        for (let art of cesta) {
+          let subtotal = art.precio * art.cantidad;
+          total += subtotal;
+          mensaje += `${art.codigo} | ${art.nombre} | ${art.precio}€ | ${art.cantidad} | ${subtotal}€\n`;
+
+        }
+
+        mensaje += "\nTOTAL: " + total + " €";
+        alert(mensaje);
+      }
+
+      // --- Insertar artículo ---
+      function insertarArticulo(cesta, siguienteCodigo) {
+        let nombre = prompt("Introduce el nombre del artículo:");
+        if (!nombre) return siguienteCodigo;
+
+        let precio = parseFloat(prompt("Introduce el precio (€):"));
+        let cantidad = parseInt(prompt("Introduce la cantidad:"), 10);
+
+        if (isNaN(precio) || isNaN(cantidad) || cantidad <= 0) {
+          alert("Datos inválidos. Intenta de nuevo.");
+          return siguienteCodigo;
+        }
+
+        // Crear objeto con código autogenerado
+        let nuevoArticulo = {
+          codigo: siguienteCodigo,
+          nombre: nombre,
+          precio: precio,
+          cantidad: cantidad
+        };
+
+        cesta.push(nuevoArticulo);
+        alert(`Artículo "${nombre}" añadido con código ${siguienteCodigo}.`);
+
+        // Incrementar el contador antes de devolverlo
+        return siguienteCodigo + 1;
+      }
+
+      // --- Borrar artículo ---
+      function borrarArticulo(cesta) {
+        if (cesta.length === 0) {
+          alert("No hay artículos para borrar.");
+          return;
+        }
+
+        let codigo = parseInt(prompt("Introduce el código numérico del artículo a borrar:"), 10);
+        let indice = cesta.findIndex(a => a.codigo === codigo);
+
+        if (indice >= 0) {
+          cesta.splice(indice, 1);
+          alert("Artículo eliminado correctamente.");
+        } else {
+          alert("No se encontró ningún artículo con ese código.");
+        }
+      }
+
+      // --- Vaciar cesta ---
+      function vaciarCesta(cesta) {
+        if (cesta.length === 0) {
+          alert("La cesta ya está vacía.");
+          return;
+        }
+
+        let confirmar = prompt("¿Seguro que deseas vaciar la cesta? (S/N)");
+        if (confirmar && confirmar.toUpperCase() === "S") {
+          cesta.length = 0;
+          alert("Cesta vaciada correctamente.");
+        } else {
+          alert("Operación cancelada.");
+        }
+      }
+
+      // --- Ejecutar al cargar ---
+      iniciarCesta();
+
+    })();
+  </script>
+</head>
+<body>
+</body>
+</html>

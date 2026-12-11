@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ejercicio 1 Tema 8 - Fotografía por id</title>
+    <script>
+        function pedirId() {
+            let id = Number(prompt("Introduce el id de la fotografía (1 a 5000):"));
+            while (!Number.isInteger(id) || id < 1 || id > 5000) {
+                alert("Error: introduce un entero entre 1 y 5000");
+                id = Number(prompt("Introduce el id de la fotografía (1 a 5000):"));
+            }
+            return id;
+        }
+
+        function mostrarFoto(foto) {
+            document.getElementById("titulo").textContent = foto.title;
+            const img = document.getElementById("foto");
+            img.src = foto.url;
+            img.alt = foto.title;
+        }
+
+        function cargarFoto(id) {
+            const xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState === 4) {
+                    if (this.status === 200) {
+                        mostrarFoto(JSON.parse(this.responseText));
+                    } else {
+                        document.getElementById("titulo").textContent = "No se ha podido recuperar la fotografía";
+                    }
+                }
+            };
+            xmlhttp.open("GET", "https://jsonplaceholder.typicode.com/photos/" + id, true);
+            xmlhttp.send();
+        }
+
+        function main() {
+            const id = pedirId();
+            cargarFoto(id);
+        }
+
+        window.addEventListener("load", main);
+    </script>
+</head>
+<body>
+<h2>Fotografía</h2>
+<p id="titulo"></p>
+<img id="foto" src="" alt="">
+</body>
+</html>
